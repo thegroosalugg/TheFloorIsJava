@@ -1,4 +1,4 @@
-package com.thegroosalugg.__QuickStart;
+package com.thegroosalugg.__Core;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

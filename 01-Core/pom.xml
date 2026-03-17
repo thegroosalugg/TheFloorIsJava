@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.thegroosalugg</groupId>
-	<artifactId>01-QuickStart</artifactId>
+	<artifactId>01-Core</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>01-QuickStart</name>
+	<name>01-Core</name>
 	<description>Demo project for Spring Boot</description>
 	<url/>
 	<licenses>

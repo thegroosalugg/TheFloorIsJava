@@ -1,4 +1,4 @@
-package com.thegroosalugg.__QuickStart;
+package com.thegroosalugg.__Core;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
