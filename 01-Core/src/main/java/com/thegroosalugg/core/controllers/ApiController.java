@@ -1,6 +1,7 @@
 package com.thegroosalugg.core.controllers; // Defines the namespace/package; must match folder structure
 
 import com.thegroosalugg.core.service.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.RestController; // Imports the annotation to mark a class as a REST controller
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;     // Imports the an
 @RestController // Marks this class as a Spring-managed REST controller
 public class ApiController { // Class name for this controller; can group multiple endpoints
 
+    // ** Value Injection ** (resources/application.properties)
     @Value("${app.place}")
     private String place;
 
@@ -20,29 +22,48 @@ public class ApiController { // Class name for this controller; can group multip
         return place + ", " + time; // does not support interpolation; must use concatenation
     }
 
-    // field to store injected dependency | TS: let service: Service; Final: value is never re-assigned
-    private final Service defaultService;
+    // ** Constructor Injection ** (executes during creation of this class)
+    private final Service defaultService; // values that are never reassigned are FINAL
     private final Service externalService;
 
-    // constructor where dependency is injected by Spring | TS: constructor(service: Service) { this.service = service }
-    public ApiController(
+    // Autowired not required with single constructor;
+    // Injections are grouped together: Spring cannot inject from multiple constructors
+    public ApiController( // ** Function name matches this class name exactly
             // Tells spring which implementation to inject. Identifier must match class name
             @Qualifier("defaultService") Service defaultService,
             @Qualifier("externalService") Service externalService
     ) {
-        // assign injected instance to field (use this keyword if class prop name === parameter name)
+        // assign injected instance to field (use THIS keyword if (class prop name === parameter name))
         this.defaultService = defaultService;
         this.externalService = externalService;
     }
 
-    // maps GET request to /run | TS: app.get('/run', (req, res) => ...)
-    @GetMapping("/default")
-    public String run() {
-        return defaultService.execute(); // call method on injected service and return result | TS: return service.execute()
+    // ** Setter Injection ** (executes after this class is already created)
+    private Service defaultService2; // values are not resolved yet - cannot be final
+    private Service externalService2;
+
+    // Setter injections can be provided or changed later: each is set independently & not grouped like in constructor
+    @Autowired // always required for setter injection
+    public void setDefaultService( // ** Set any function name
+            @Qualifier("defaultService") Service defaultService
+    ) {
+        this.defaultService2 = defaultService;
     }
 
-    @GetMapping("/external")
-    public String runExternal() {
-        return externalService.execute();
+    @Autowired
+    public void setExternalService(
+            @Qualifier("externalService") Service externalService
+    ) {
+        this.externalService2 = externalService;
+    }
+
+    // ** Return injected data at endpoints **
+    @GetMapping("/service") // maps GET request to /run | TS: app.get('/run', (req, res) => ...)
+    public String run() {
+        String   defaultResult = defaultService.execute();
+        String  externalResult = externalService.execute();
+        String  defaultResult2 = defaultService2.execute();
+        String externalResult2 = externalService2.execute();
+        return defaultResult + "<br>" + externalResult + "<br>" + defaultResult2 + "<br>" + externalResult2;
     }
 }
