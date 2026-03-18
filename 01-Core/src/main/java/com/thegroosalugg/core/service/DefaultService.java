@@ -7,6 +7,6 @@ public class DefaultService implements Service {
 
     @Override // ensures this method matches the interface exactly
     public String execute() {
-        return "result";
+        return "default service";
     }
 }
