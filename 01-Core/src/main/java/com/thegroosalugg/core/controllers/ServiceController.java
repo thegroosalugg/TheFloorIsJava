@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.RestController; // Imports the an
 import org.springframework.web.bind.annotation.GetMapping;     // Imports the annotation to map HTTP GET requests to methods
 
 @RestController // Marks this class as a Spring-managed REST controller
-public class ApiController { // Class name for this controller; can group multiple endpoints
+public class ServiceController { // Class name for this controller; can group multiple endpoints
 
-    // ** Value Injection ** (resources/application.properties)
+    // ** VALUE INJECTION ** (resources/application.properties)
     @Value("${app.place}")
     private String place;
 
@@ -22,29 +22,29 @@ public class ApiController { // Class name for this controller; can group multip
         return place + ", " + time; // does not support interpolation; must use concatenation
     }
 
-    // ** Constructor Injection ** (executes during creation of this class)
+    // ** CONSTRUCTOR INJECTION ** (executes during creation of this class)
     private final Service defaultService; // values that are never reassigned are FINAL
     private final Service externalService;
 
     // Autowired not required with single constructor;
     // Injections are grouped together: Spring cannot inject from multiple constructors
-    public ApiController( // ** Function name matches this class name exactly
-            // Tells spring which implementation to inject. Identifier must match class name
-            @Qualifier("defaultService") Service defaultService,
-            @Qualifier("externalService") Service externalService
+    public ServiceController( // ** CONSTRUCTOR function name matches this class name exactly
+                              // Tells spring which implementation to inject. Identifier must match class name
+                              @Qualifier("defaultService") Service defaultService,
+                              @Qualifier("externalService") Service externalService
     ) {
         // assign injected instance to field (use THIS keyword if (class prop name === parameter name))
         this.defaultService = defaultService;
         this.externalService = externalService;
     }
 
-    // ** Setter Injection ** (executes after this class is already created)
+    // ** SETTER INJECTION ** (executes after this class is already created)
     private Service defaultService2; // values are not resolved yet - cannot be final
     private Service externalService2;
 
     // Setter injections can be provided or changed later: each is set independently & not grouped like in constructor
     @Autowired // always required for setter injection
-    public void setDefaultService( // ** Set any function name
+    public void setDefaultService( // ** SETTER functions can be any name
             @Qualifier("defaultService") Service defaultService
     ) {
         this.defaultService2 = defaultService;
