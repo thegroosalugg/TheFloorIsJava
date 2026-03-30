@@ -23,8 +23,8 @@ public class ServiceController { // Class name for this controller; can group mu
     }
 
     // ** CONSTRUCTOR INJECTION ** (executes during creation of this class)
-    private final Service defaultService; // values that are never reassigned are FINAL
-    private final Service externalService;
+    private final Service constructorDefault; // values that are never reassigned are FINAL
+    private final Service constructorExternal;
 
     // Autowired not required with single constructor;
     // Injections are grouped together: Spring cannot inject from multiple constructors
@@ -34,36 +34,39 @@ public class ServiceController { // Class name for this controller; can group mu
                               @Qualifier("externalService") Service externalService
     ) {
         // assign injected instance to field (use THIS keyword if (class prop name === parameter name))
-        this.defaultService = defaultService;
-        this.externalService = externalService;
+        this.constructorDefault = defaultService;
+        this.constructorExternal = externalService;
     }
 
     // ** SETTER INJECTION ** (executes after this class is already created)
-    private Service defaultService2; // values are not resolved yet - cannot be final
-    private Service externalService2;
+    private Service setterDefault; // values are not resolved yet - cannot be final
+    private Service setterExternal;
 
     // Setter injections can be provided or changed later: each is set independently & not grouped like in constructor
     @Autowired // always required for setter injection
     public void setDefaultService( // ** SETTER functions can be any name
             @Qualifier("defaultService") Service defaultService
     ) {
-        this.defaultService2 = defaultService;
+        this.setterDefault = defaultService;
     }
 
     @Autowired
     public void setExternalService(
             @Qualifier("externalService") Service externalService
     ) {
-        this.externalService2 = externalService;
+        this.setterExternal = externalService;
     }
 
     // ** Return injected data at endpoints **
     @GetMapping("/service") // maps GET request to /run | TS: app.get('/run', (req, res) => ...)
     public String run() {
-        String   defaultResult = defaultService.execute();
-        String  externalResult = externalService.execute();
-        String  defaultResult2 = defaultService2.execute();
-        String externalResult2 = externalService2.execute();
-        return defaultResult + "<br>" + externalResult + "<br>" + defaultResult2 + "<br>" + externalResult2;
+        String lineBreak = "<br>";
+        String constructorLog = " with constructor" + lineBreak;
+        String setterLog = " with setter" + lineBreak;
+        String result1 = constructorDefault.execute() + constructorLog;
+        String result2 = constructorExternal.execute() + constructorLog;
+        String result3 = setterDefault.execute() + setterLog;
+        String result4 = setterExternal.execute() + setterLog;
+        return result1 + result2 + result3 + result4;
     }
 }
