@@ -62,8 +62,21 @@ public class TaskController {
     }
 
     // =====================
-    // ** 4 LifeCycle Methods
+    // ** 4 Config Bean
     // =====================
+    @Autowired
+    @Qualifier("customId") // Looks for a bean explicitly named "customId" instead of the class name
+    private Task configTask;
+
+    @GetMapping("/task/config")
+    public String config() {
+        return configTask.execute();
+    }
+
+    // =====================
+    // ** 5 LifeCycle Methods
+    // =====================
+    
     // when class is initialised
     @PostConstruct
     public void init() { // must return void
