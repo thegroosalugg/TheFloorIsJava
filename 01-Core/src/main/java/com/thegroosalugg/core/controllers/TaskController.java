@@ -9,7 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class TaskController {
-    // ** INJECTION CONTINUED **
+    // =====================
+    // ** 1 @PRIMARY INJECTION DEMO **
+    // =====================
     private final Task task;
 
     // when multiple task implementations exist, if one is marked as @Primary, it will be auto-injected
@@ -22,7 +24,9 @@ public class TaskController {
         return task.execute();
     }
     
-    // ** @LAZY Loading demo
+    // =====================
+    // ** 2 @LAZY LOADING DEMO
+    // =====================
     private Task lazyTask;
     
     @Autowired
@@ -34,5 +38,24 @@ public class TaskController {
     @GetMapping("/task/lazy") 
     public String lazy() {
         return lazyTask.execute();
+    }
+
+    // =====================
+    // ** 3 @SCOPE BEAN DEMO
+    // =====================
+    @Autowired
+    @Qualifier("scopeTask")
+    private Task scopeInstanceA; // uses SCOPE_PROTOTYPE to create new bean instances per injection
+
+    @Autowired
+    @Qualifier("scopeTask")
+    private Task scopeInstanceB;
+
+    @GetMapping("/task/scope")
+    public String checkScope() {
+        // Identity comparison (checks if they point to the exact same memory address)
+        boolean isSameInstance = (scopeInstanceA == scopeInstanceB);
+
+        return "Is Instance A the same as Instance B? " + isSameInstance;
     }
 }

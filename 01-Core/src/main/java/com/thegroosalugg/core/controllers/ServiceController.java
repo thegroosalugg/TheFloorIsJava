@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.GetMapping;     // Imports the an
 @RestController // Marks this class as a Spring-managed REST controller
 public class ServiceController { // Class name for this controller; can group multiple endpoints
 
-    // ** VALUE INJECTION ** (resources/application.properties)
+    // =====================
+    // ** 1 VALUE INJECTION ** (resources/application.properties)
+    // =====================
     @Value("${app.place}")
     private String place;
 
@@ -22,7 +24,9 @@ public class ServiceController { // Class name for this controller; can group mu
         return place + ", " + time; // does not support interpolation; must use concatenation
     }
 
-    // ** CONSTRUCTOR INJECTION ** (executes during creation of this class)
+    // =====================
+    // ** 2 CONSTRUCTOR INJECTION ** (executes during creation of this class)
+    // =====================
     private final Service constructorDefault; // values that are never reassigned are FINAL
     private final Service constructorExternal;
 
@@ -31,14 +35,16 @@ public class ServiceController { // Class name for this controller; can group mu
     public ServiceController( // ** CONSTRUCTOR function name matches this class name exactly
                               // Tells spring which implementation to inject. Identifier must match class name
                               @Qualifier("defaultService") Service defaultService,
-                              @Qualifier("externalService") Service externalService
+                              @Qualifier("externalService") Service externalService // must use COMPONENT SCANNING in Application.java to be discoverable
     ) {
         // assign injected instance to field (use THIS keyword if (class prop name === parameter name))
         this.constructorDefault = defaultService;
         this.constructorExternal = externalService;
     }
 
-    // ** SETTER INJECTION ** (executes after this class is already created)
+    // =====================
+    // ** 3 SETTER INJECTION ** (executes after this class is already created)
+    // =====================
     private Service setterDefault; // values are not resolved yet - cannot be final
     private Service setterExternal;
 
