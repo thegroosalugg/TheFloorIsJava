@@ -1,6 +1,8 @@
 package com.thegroosalugg.core.controllers;
 
 import com.thegroosalugg.core.task.Task;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
@@ -58,4 +60,26 @@ public class TaskController {
 
         return "Is Instance A the same as Instance B? " + isSameInstance;
     }
+
+    // =====================
+    // ** 4 LifeCycle Methods
+    // =====================
+    // when class is initialised
+    @PostConstruct
+    public void init() { // must return void
+        System.out.println(">>> LIFECYCLE: @PostConstruct - TaskController is ready!");
+    }
+
+    // when app shuts down
+    @PreDestroy
+    public void destroy() {
+        System.out.println(">>> LIFECYCLE: @PreDestroy - TaskController is shutting down!");
+    }
 }
+
+// In contrast to the other scopes, Spring does not manage the complete lifecycle of a prototype bean: 
+// the container instantiates, configures, and otherwise assembles a prototype object, 
+// and hands it to the client, with no further record of that prototype instance.
+// Thus, although initialization lifecycle callback methods are called on all objects regardless of scope, 
+// in the case of prototypes, configured destruction lifecycle callbacks are not called. 
+// The client code must clean up prototype-scoped objects and release expensive resources that the prototype bean(s) are holding.

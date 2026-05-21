@@ -9,13 +9,17 @@ import org.springframework.stereotype.Component;
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE) // Prototype creates new bean instance per injection
 public class ScopeTask implements Task {
 
+    private final String instanceId;
+    
     // constructor not required: added just for system log
     public ScopeTask() {
-        System.out.println("__CONSTRUCTOR: " + getClass().getSimpleName());
+        // Calculate the unique memory address
+        this.instanceId = Integer.toHexString(System.identityHashCode(this));
+        System.out.println("__CONSTRUCTOR: ScopeTask [Instance Address: @" + this.instanceId + "]");
     }
 
     @Override // ensures this method matches the interface exactly
     public String execute() {
-        return "Scope Task";
+        return "Scope Task executed from instance: @" + this.instanceId;
     }
 }
